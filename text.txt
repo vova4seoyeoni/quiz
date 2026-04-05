@@ -1,0 +1,7 @@
+Start quiz
+
+You received a secret message 🤫💌
+
+font-size: 1.6rem;
+
+안녕하세요😊 비밀 메시지에 접근하려면 길고 어려운 퀴즈를 통과해야 합니다🫣 이 수수께끼를 풀기 위해 열심히 노력해야 할 거예요👀 준비가 되셨다면 아래 버튼을 눌러주세요...🤫

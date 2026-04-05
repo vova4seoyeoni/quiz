@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Викторина для любимой ❤️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background-image: url('/images/94aedbe86778c766e0d88a25271ab220.jpg'); /* ЗАМЕНИТЕ НА ВАШ ФОН */
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(3px);
+            border-radius: 48px;
+            max-width: 650px;
+            width: 100%;
+            padding: 30px 24px 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            color: #c2185b;
+            margin-bottom: 16px;
+        }
+
+        #startScreen h1 {
+            font-size: 1.6rem;
+        }
+
+        .message {
+            font-size: 1.2rem;
+            line-height: 1.4;
+            color: #5d2e46;
+            margin: 20px 0;
+        }
+
+        .kitten-gif, .final-gif {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 32px;
+            margin: 10px 0 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .btn {
+            background: #c2185b;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            padding: 12px 24px;
+            border-radius: 60px;
+            width: 100%;
+            max-width: 280px;
+            margin: 12px auto;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-block;
+        }
+
+        .btn:active { transform: scale(0.96); background: #9e154b; }
+
+        .option {
+            background: #fef3f7;
+            border: 2px solid #ffb6d1;
+            border-radius: 60px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            font-size: 1rem;
+            color: #4a2a38;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .option:active { background: #ffdee9; transform: scale(0.98); }
+
+        /* Стили для сетки изображений */
+        .image-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .image-option {
+            cursor: pointer;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 3px solid transparent;
+            transition: 0.1s;
+        }
+
+        .image-option img {
+            width: 100%;
+            height: auto;
+            display: block;
+            background: white;
+        }
+
+        .image-option.wrong {
+            border-color: #e53935;
+            background: #ffebee;
+        }
+
+        .progress {
+            background: #ffcddf;
+            border-radius: 30px;
+            height: 8px;
+            width: 100%;
+            margin: 10px 0 20px;
+        }
+
+        .progress-fill {
+            background: #c2185b;
+            width: 0%;
+            height: 8px;
+            border-radius: 30px;
+            transition: width 0.3s;
+        }
+
+        .hidden { display: none; }
+
+        .wishes-text {
+            background: #fff0f5;
+            border-radius: 32px;
+            padding: 20px;
+            margin: 20px 0;
+            font-size: 1.1rem;
+            white-space: pre-line;
+            text-align: left;
+        }
+
+        .final-letter {
+            background: #fff5f9;
+            border-radius: 32px;
+            padding: 24px;
+            text-align: left;
+            font-size: 1rem;
+            line-height: 1.5;
+            white-space: pre-line;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 600px) {
+            .card { padding: 20px 16px 28px; }
+            .image-grid { gap: 10px; }
+            .btn { font-size: 1rem; }
+            #questionText { font-size: 1.5rem; }
+            #optionsContainer { margin-top: 24px;}
+            #wishesScreen1 {font-size: 1.5rem;}
+            .wishes-text { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card" id="app">
+    <!-- СТАРТОВЫЙ ЭКРАН -->
+    <div id="startScreen">
+        <h1>You received a secret message 🤫💌</h1>
+        <img class="kitten-gif" src="/images/cutie-cat-chan.gif" alt="милые котята">
+        <div class="message">안녕하세요😊 비밀 메시지에 접근하려면 길고 어려운 퀴즈를 통과해야 합니다🫣 이 수수께끼를 풀기 위해 열심히 노력해야 할 거예요👀 준비가 되셨다면 아래 버튼을 눌러주세요...🤫</div>
+        <button class="btn" id="startBtn">Start quiz</button>
+    </div>
+
+    <!-- ЭКРАН ВОПРОСОВ -->
+    <div id="quizScreen" class="hidden">
+        <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+        <h2 id="questionText">Загрузка...</h2>
+        <div id="optionsContainer"></div>
+        <div style="margin-top: 18px; font-size: 0.7rem; color:#c2819b;" id="counterInfo"></div>
+    </div>
+
+    <!-- ОКНО ПОЖЕЛАНИЙ ПОСЛЕ ТЕКСТОВЫХ ВОПРОСОВ -->
+    <div id="wishesScreen1" class="hidden">
+        <h1>Of course there is no right answer here.. 😒</h1>
+        <div class="wishes-text" id="wishesText1"></div>
+        <button class="btn" id="continueAfterTextBtn">Continue quiz</button>
+    </div>
+
+    <!-- ОКНО ПОЖЕЛАНИЙ ПОСЛЕ ВОПРОСОВ С КАРТИНКАМИ -->
+    <div id="wishesScreen2" class="hidden">
+        <h1>Who are you...?!😳</h1>
+        <div class="wishes-text" id="wishesText2"></div>
+        <button class="btn" id="continueAfterImagesBtn">Read the secret letter</button>
+    </div>
+
+    <!-- ЭКРАН БОЛЬШОГО ПИСЬМА -->
+    <div id="letterScreen" class="hidden">
+        <h1>Hihihihi~~😊</h1>
+        <div class="final-letter" id="finalLetter"></div>
+        <button class="btn" id="toGifBtn">Oops... I think I forgot something 👀</button>
+    </div>
+
+    <!-- ЭКРАН С ГИФКОЙ И УПРАВЛЕНИЕМ -->
+    <div id="gifScreen" class="hidden">
+        <h1>MWAH🤭💋</h1>
+        <img class="final-gif" src="/images/7418ab4b38eb5f2efb6592641988cd73.gif" alt="поздравительная гифка">
+        <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 20px;">
+            <button class="btn" id="readLetterAgainBtn">Read the letter again 💌</button>
+            <button class="btn" id="restartFromGifBtn">Restart quiz 🔄</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ================= ВАШИ ДАННЫЕ =================
+    // ----- 1. ВОПРОСЫ (12 текстовых + 6 с картинками) -----
+    const questions = [
+        // ТЕКСТОВЫЕ ВОПРОСЫ (первые 12)
+        { type: "text", text: "In which mobile app did we meet?", options: ["Telegram", "KakaoTalk", "Tandem", "Instagram"], correct: 2 },
+        { type: "text", text: "What is the color of Vova's eyes?", options: ["Dark Blue", "Green", "Black", "Grey"], correct: 0 },
+        { type: "text", text: "When did we meet?", options: ["7 of April in 2025", "6 of April in 2025", "9 of April in 2025", "5 of April in 2025"], correct: 1 },
+        { type: "text", text: "How much time has passed since we met?", options: ["2 months", "361 days", "3 years", "1 year"], correct: 3 },
+        // Добавьте ещё 8 текстовых вопросов (скопируйте формат выше и измените)
+        { type: "text", text: "Who was the first musician I recommended to Seoyeon?", options: ["NewJeans", "Denzel Curry", "TrippieRedd", "ONEWE"], correct: 1 },
+        { type: "text", text: "What is Vova's height?", options: ["197cm", "201cm", "194cm", "198cm"], correct: 3 },
+        { type: "text", text: "What is the name of Vova's mother?", options: ["Татьяна Васильевна", "Татьяна Владимировна", "Татьяна Григорьевна", "Татьяна Владиславовна"], correct: 0 },
+        { type: "text", text: "When did Vova confess his feelings to Seoyeon?", options: ["2 of September", "26 of August", "21 of August", "20 of August"], correct: 2 },
+        { type: "text", text: "How many times Vova said «I love you» to Seoyeon?", options: ["1 time", "Very-very-very many times", "17183 times", "600 times"], correct: 1 },
+        { type: "text", text: "What is Seoyeoni's favourite flowers?", options: ["Tulips", "Roses", "Irises", "Gypsophilas"], correct: 3 },
+        { type: "text", text: "What color does Vova associate with Seoyeoni?", options: ["Grey", "Black", "Pink", "White"], correct: 0 },
+        { type: "text", text: "What does Vova like to do with his girlfriend the most?", options: ["Talking on the phone for hours", "No correct answer here...", "Play with our bodies together", "Texting at night time"], correct: 1 },
+        
+        // ВОПРОСЫ С КАРТИНКАМИ (6 штук) – замените пути на свои изображения
+        { type: "image", text: "What is my favourite Overwatch skin?", images: ["/images/Ana_Skin_Shrike.jpg", "/images/Ana_Skin_Tal.jpg", "/images/Ana_Skin_Lightbringer.jpg", "/images/Ana_Skin_Blue_Lotus.jpg"], correct: 1 },
+        { type: "image", text: "What music album does Vova have on his shelf?", images: ["/images/51jViW4SHgL._UF1000,1000_QL80_.jpg", "/images/71em18J7uZL._AC_UF894,1000_QL80_.jpg", "/images/le-sserafim-spaghetti-compact-group.jpg", "/images/newjeans--double-single-album--how-sweet--applemusic-card-667941ae19a1c_150x150.jpg"], correct: 3 },
+        { type: "image", text: "Who has the best male voice in K-POP?", images: ["/images/Kai_at_a_Launching_Press_Conference_on_October_2,_2019_3.jpg", "/images/400px-Yonghoon_-_3_4_promo.jpg", "/images/DC7E3B83-FA18-40D7-9668-13907EE0ABC4_1_105_c 1.jpg", "/images/Bildschirmfoto_2024-03-21_um_09.28.13_Kopie.jpg"], correct: 2 },
+        { type: "image", text: "Who is Seoyeoni's favourite Overwatch character?", images: ["/images/D.Va_Skin_Classic.jpg", "/images/Juno_Skin_Overwatch_2.jpg", "/images/Brigitte_Skin_Overwatch_2.jpg", "/images/Mei_Skin_Overwatch_2.jpg"], correct: 1 },
+        { type: "image", text: "Who is the most beautiful girl from Korea born in 2004?", images: ["/images/Jang_Won-young_of_Ive,_April_16,_2025.jpg", "images/Minji_Olens_2024_FW_1.jpg", "/images/are-there-any-updates-on-moka-v0-tpht1eanzowf1.jpg", "/images/image 1.jpg"], correct: 3 },
+    ];
+
+    // ----- 2. ПОЖЕЛАНИЯ (после текстовых и после картинок) -----
+    const wishesAfterText = "왜냐하면 우리가 뭘 같이 하든 상관없이, 너와 함께하는 모든 순간이 나에겐 가장 행복하고 말로 다 표현 못 할 만큼 벅찬 감동을 주거든... 🥹";
+    const wishesAfterImages = "모든 질문에 정답을 맞히고 장애물을 다 넘었다니 믿기지가 않아... 🫢 도대체 이 모든 걸 어떻게 다 아는 거야?!?! 😦 어쨌든, 넌 해냈어... 그래서 내가 그토록 필사적으로 숨기려 했던 비밀 메시지를 너에게만 공개할게... 👀";
+
+    // ----- 3. БОЛЬШОЕ ПИСЬМО -----
+    const finalLetter = `안녕 자기야, 나 보바야...🤗 많이 놀랐지?😆
+
+내 작은 서프라이즈가 잘 작동하고 깔끔해 보였길 바라. 테스트하는 동안 아무 문제 없이 즐거운 감정만 가득했으면 좋겠어. 그리고 너를 웃게 만들었길...🙃 이제 내가 왜 네 핸드폰 기종을 물어봤는지 알겠지?😋 나중에 내 서프라이즈가 마음에 들었는지 꼭 말해줘. 정말 열심히 준비했거든🥺
+
+서연아, 넌 내 삶에 너무나 갑작스럽게 나타나서 내 세상을 완전히 바꿔놓았어... 너와 함께 보낸 이 1년 동안 내가 느꼈던 그 수많은 설렘과 행복, 그리고 특별한 감정들은 말로 다 표현할 수가 없어. 너는 내 평생에 일어난 일들 중 가장 좋은 선물 같은 사람이야. 우리를 만나게 해준 신께 정말 감사해...
+
+네가 너무너무 보고 싶어. 네가 여행을 갈 때마다 나에겐 작은 시련 같아. 네가 너무 걱정되거든. 네 주변에 어떤 사람들이 있는지 걱정되고, 우리 대화가 너무 그리워... 지금 이 글을 쓰는 순간에도 너무 슬퍼. 네가 평소처럼 대답해 줄 힘도, 시간도, 기분도 아닐 수 있다는 걸 아니까... 게다가 최근에 우리가 다툰 것 때문에 마음이 더 무거워.
+
+올해는 작년보다 우리에게 더 행복한 한 해가 되길 바라. 우리가 드디어 만나서, 한 번이 아니라 몇 번이고 계속 만날 수 있길... 우리가 원하는 만큼 마음껏 안아주고 뽀뽀도 할 수 있었으면 좋겠어. 그리고 우리가 영원히 함께하기 위해서 앞으로 무엇을 해야 할지 서로 잘 이해하고 확신을 가질 수 있길 바라...🥺
+
+너는 이 세상에서 가장 아름답고 특별한 사람이야. 너와 함께라면 난 정말 행복해... 너를 너무너무 사랑해. 어떤 일이 있어도 난 언제나 변함없이 너를 사랑할 거야🥺❤️`;
+
+    // ----- 4. ПУТЬ К ФИНАЛЬНОЙ ГИФКЕ -----
+    // (просто замените файл final-gif.gif на свой)
+
+    // ============= ДАЛЬШЕ НИЧЕГО НЕ МЕНЯТЬ =============
+    let currentQuestionIndex = 0;       // индекс текущего вопроса (0..17)
+    let correctCount = 0;              // количество правильно отвеченных вопросов (для прогресса)
+    let totalQuestions = questions.length; // 18
+    let waitingForWishes1 = false;     // флаг, что показали первое окно пожеланий
+    let waitingForWishes2 = false;
+
+    // DOM элементы
+    const startScreen = document.getElementById('startScreen');
+    const quizScreen = document.getElementById('quizScreen');
+    const wishesScreen1 = document.getElementById('wishesScreen1');
+    const wishesScreen2 = document.getElementById('wishesScreen2');
+    const letterScreen = document.getElementById('letterScreen');
+    const gifScreen = document.getElementById('gifScreen');
+
+    const startBtn = document.getElementById('startBtn');
+    const questionText = document.getElementById('questionText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const progressFill = document.getElementById('progressFill');
+    const counterInfo = document.getElementById('counterInfo');
+    const wishesText1 = document.getElementById('wishesText1');
+    const wishesText2 = document.getElementById('wishesText2');
+    const finalLetterDiv = document.getElementById('finalLetter');
+
+    // Заполняем тексты пожеланий и письма
+    wishesText1.innerText = wishesAfterText;
+    wishesText2.innerText = wishesAfterImages;
+    finalLetterDiv.innerText = finalLetter;
+
+    // Обновление прогресс-бара
+    function updateProgress() {
+        const percent = (correctCount / totalQuestions) * 100;
+        progressFill.style.width = percent + '%';
+        counterInfo.innerText = `Answered correctly: ${correctCount} out of ${totalQuestions}`;
+    }
+
+    // Показать текущий вопрос
+    function renderCurrentQuestion() {
+        const q = questions[currentQuestionIndex];
+        questionText.innerText = q.text;
+        optionsContainer.innerHTML = '';
+
+        if (q.type === 'text') {
+            // Текстовые варианты
+            q.options.forEach((opt, idx) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.innerText = opt;
+                optionDiv.addEventListener('click', () => handleAnswer(idx));
+                optionsContainer.appendChild(optionDiv);
+            });
+        } else if (q.type === 'image') {
+            // Сетка изображений
+            const grid = document.createElement('div');
+            grid.className = 'image-grid';
+            q.images.forEach((imgSrc, idx) => {
+                const imgDiv = document.createElement('div');
+                imgDiv.className = 'image-option';
+                const img = document.createElement('img');
+                img.src = imgSrc;
+                img.alt = `Вариант ${idx+1}`;
+                imgDiv.appendChild(img);
+                imgDiv.addEventListener('click', () => handleAnswer(idx));
+                grid.appendChild(imgDiv);
+            });
+            optionsContainer.appendChild(grid);
+        }
+        updateProgress();
+    }
+
+    // Обработка ответа
+    function handleAnswer(selectedIdx) {
+        const q = questions[currentQuestionIndex];
+        const isCorrect = (selectedIdx === q.correct);
+
+        if (isCorrect) {
+            // Правильно – увеличиваем счётчик, переходим к следующему вопросу
+            correctCount++;
+            updateProgress();
+
+            // Переход к следующему вопросу или к окнам пожеланий
+            moveToNext();
+        } else {
+            // Неправильно – подсветка красным
+            highlightWrongOption(selectedIdx);
+            // Не переходим дальше, остаёмся на том же вопросе
+        }
+    }
+
+    // Подсветка неправильного выбора (для текста или картинки)
+    function highlightWrongOption(selectedIdx) {
+        const q = questions[currentQuestionIndex];
+        if (q.type === 'text') {
+            const options = document.querySelectorAll('.option');
+            if (options[selectedIdx]) {
+                options[selectedIdx].style.background = '#ffcccc';
+                options[selectedIdx].style.borderColor = '#e53935';
+                setTimeout(() => {
+                    options[selectedIdx].style.background = '';
+                    options[selectedIdx].style.borderColor = '';
+                }, 500);
+            }
+        } else if (q.type === 'image') {
+            const imageOptions = document.querySelectorAll('.image-option');
+            if (imageOptions[selectedIdx]) {
+                imageOptions[selectedIdx].classList.add('wrong');
+                setTimeout(() => {
+                    imageOptions[selectedIdx].classList.remove('wrong');
+                }, 500);
+            }
+        }
+    }
+
+    // Логика перехода после правильного ответа
+    function moveToNext() {
+        currentQuestionIndex++;
+        // Проверяем, не закончились ли текстовые вопросы (после 12-го правильного ответа currentQuestionIndex=12)
+        if (currentQuestionIndex === 12 && !waitingForWishes1) {
+            // Показать первое окно пожеланий
+            waitingForWishes1 = true;
+            quizScreen.classList.add('hidden');
+            wishesScreen1.classList.remove('hidden');
+            return;
+        }
+        // После всех 18 вопросов (currentQuestionIndex === 18)
+        if (currentQuestionIndex === totalQuestions && !waitingForWishes2) {
+            waitingForWishes2 = true;
+            quizScreen.classList.add('hidden');
+            wishesScreen2.classList.remove('hidden');
+            return;
+        }
+        // Если ещё есть вопросы – показываем следующий
+        if (currentQuestionIndex < totalQuestions) {
+            renderCurrentQuestion();
+        } else if (currentQuestionIndex >= totalQuestions) {
+            // Защита: если вдруг не сработало окно, но все вопросы пройдены
+            if (!waitingForWishes2) {
+                waitingForWishes2 = true;
+                quizScreen.classList.add('hidden');
+                wishesScreen2.classList.remove('hidden');
+            }
+        }
+    }
+
+    // Сброс всего состояния (заново пройти)
+    function fullReset() {
+        currentQuestionIndex = 0;
+        correctCount = 0;
+        waitingForWishes1 = false;
+        waitingForWishes2 = false;
+        updateProgress();
+
+        startScreen.classList.remove('hidden');
+        quizScreen.classList.add('hidden');
+        wishesScreen1.classList.add('hidden');
+        wishesScreen2.classList.add('hidden');
+        letterScreen.classList.add('hidden');
+        gifScreen.classList.add('hidden');
+    }
+
+    // Запуск викторины с нуля
+    function startQuiz() {
+        currentQuestionIndex = 0;
+        correctCount = 0;
+        waitingForWishes1 = false;
+        waitingForWishes2 = false;
+        updateProgress();
+        startScreen.classList.add('hidden');
+        quizScreen.classList.remove('hidden');
+        renderCurrentQuestion();
+    }
+
+    // Переход от первого окна пожеланий к вопросам с картинками
+    document.getElementById('continueAfterTextBtn').addEventListener('click', () => {
+        wishesScreen1.classList.add('hidden');
+        quizScreen.classList.remove('hidden');
+        // currentQuestionIndex уже = 12 (после 12 текстовых), рендерим 13-й вопрос (индекс 12)
+        if (currentQuestionIndex < totalQuestions) {
+            renderCurrentQuestion();
+        } else {
+            // на всякий случай
+            moveToNext();
+        }
+    });
+
+    // Переход от второго окна пожеланий к письму
+    document.getElementById('continueAfterImagesBtn').addEventListener('click', () => {
+        wishesScreen2.classList.add('hidden');
+        letterScreen.classList.remove('hidden');
+    });
+
+    // Кнопка "Перейти к гифке" на экране письма
+    document.getElementById('toGifBtn').addEventListener('click', () => {
+        letterScreen.classList.add('hidden');
+        gifScreen.classList.remove('hidden');
+    });
+
+    // Кнопка "Прочитать письмо ещё раз" на гифке
+    document.getElementById('readLetterAgainBtn').addEventListener('click', () => {
+        gifScreen.classList.add('hidden');
+        letterScreen.classList.remove('hidden');
+    });
+
+    // Кнопка "Заново пройти викторину" на гифке
+    document.getElementById('restartFromGifBtn').addEventListener('click', () => {
+        fullReset();
+    });
+
+    // Старт по кнопке "Начать викторину"
+    startBtn.addEventListener('click', startQuiz);
+</script>
+</body>
+</html>
